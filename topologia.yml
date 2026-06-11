@@ -1,0 +1,22 @@
+name: ProjetoMarcio
+
+topology:
+  nodes:
+    node-a:
+      kind: linux
+      image: nicolaka/netshoot
+      exec:
+        - ip addr add 10.0.0.1/24 dev eth1
+
+    node-b:
+      kind: linux
+      image: nicolaka/netshoot
+      exec:
+        - ip addr add 10.0.0.2/24 dev eth1
+
+    sw-01:
+      kind: bridge
+
+  links:
+    - endpoints: ["node-a:eth1", "sw-01:eth1"]
+    - endpoints: ["node-b:eth1", "sw-01:eth2"]
