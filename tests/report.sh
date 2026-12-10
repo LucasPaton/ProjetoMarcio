@@ -34,12 +34,13 @@ while IFS=$'\t' read -r id st desc; do
   [ -z "$id" ] && continue
   if [ "$st" = PASS ]; then i='✅'; else i='❌'; fi
   printf '<tr><td>%s</td><td><code>%s</code></td><td>%s</td></tr>\n' "$i" "$id" "$(printf '%s' "$desc" | sed 's/&/\&amp;/g; s/</\&lt;/g')"
-done < out/results.tsv
+done < <(cat out/results.tsv 2>/dev/null)
+[ -s out/results.tsv ] || printf '<tr><td>❌</td><td></td><td>o lab não subiu; veja o log da execução</td></tr>\n'
 echo '</table><h2>Saídas reais</h2>'
 raw "traceroute do client ao server" out/traceroute.txt
 raw "curl do client ao server" out/curl.txt
-raw "tcpdump no server, sem NAT (origem 10.0.1.10)" out/tcpdump-sem-nat.txt
-raw "tcpdump no server, com NAT (origem 10.0.2.1)" out/tcpdump-com-nat.txt
+raw "tcpdump no r1 (eth2, lado do server), sem NAT (origem 10.0.1.10)" out/tcpdump-sem-nat.txt
+raw "tcpdump no r1 (eth2, lado do server), com NAT (origem 10.0.2.1)" out/tcpdump-com-nat.txt
 cat <<HTML
 <hr><p class="meta">Gerado em $(date -u '+%Y-%m-%d %H:%M UTC') ·
 <a href="$RUN">execução no GitHub Actions</a> ·

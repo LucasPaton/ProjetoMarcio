@@ -3,7 +3,7 @@
 > Laboratório prático de **Análise de Tráfego e Protocolos de Rede** usando um ambiente virtualizado com **Containerlab** e **Docker**.
 
 [![Lab CI](https://github.com/LucasPaton/lab-containerlab-redes/actions/workflows/lab.yml/badge.svg)](https://github.com/LucasPaton/lab-containerlab-redes/actions/workflows/lab.yml)
-[![Containerlab](https://img.shields.io/badge/Containerlab-v0.50+-blue?logo=linux)](https://containerlab.dev)
+[![Containerlab](https://img.shields.io/badge/Containerlab-v0.83.0-blue?logo=linux)](https://containerlab.dev)
 [![Docker](https://img.shields.io/badge/Docker-required-blue?logo=docker)](https://www.docker.com)
 [![Licença](https://img.shields.io/badge/licença-GPL--2.0-green)](./LICENSE)
 
@@ -25,6 +25,8 @@ Este laboratório utiliza o **Containerlab** como orquestrador de containers par
 - Simulação de conexões TCP/UDP com `netcat`.
 - Consultas DNS com `dig` e `nslookup`.
 - Simulação de falhas de rede (link down e máscara errada) e análise do efeito nas rotas do roteador.
+
+Roteamento, NAT e queda de link são verificados automaticamente no CI; os demais itens são exercícios guiados em `laboratorio.md`.
 
 ---
 
@@ -135,8 +137,8 @@ O workflow [`lab.yml`](.github/workflows/lab.yml) sobe a topologia no GitHub Act
 | `ping-gw` | client alcança o gateway r1 (10.0.1.1) |
 | `ping-server` | client alcança o server pela rota (10.0.2.10) |
 | `http` | HTTP no server responde (nginx) |
-| `nat-off-src` | sem NAT, o server vê a origem 10.0.1.10 |
-| `nat-on-src` | com NAT, o server vê a origem 10.0.2.1 |
+| `nat-off-src` | sem NAT, na eth2 do r1 (rumo ao server), a origem é 10.0.1.10 |
+| `nat-on-src` | com NAT, na eth2 do r1 (rumo ao server), a origem é 10.0.2.1 (NAT) |
 | `link-down` | com eth2 do r1 derrubada, o ping ao server falha |
 | `link-up` | com eth2 restaurada, o ping ao server volta |
 

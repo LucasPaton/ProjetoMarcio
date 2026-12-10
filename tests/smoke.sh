@@ -31,11 +31,11 @@ x client curl -s -m 5 http://10.0.2.10 > out/curl.txt 2>&1
 check http "HTTP no server responde (nginx)" grep -qi nginx out/curl.txt
 
 capture out/tcpdump-sem-nat.txt
-check nat-off-src "sem NAT, o server vê a origem 10.0.1.10" grep -q '10.0.1.10 >' out/tcpdump-sem-nat.txt
+check nat-off-src "sem NAT, na eth2 do r1 (rumo ao server), a origem é 10.0.1.10" grep -q '10.0.1.10 >' out/tcpdump-sem-nat.txt
 nat -A
 capture out/tcpdump-com-nat.txt
 nat -D
-check nat-on-src "com NAT, o server vê a origem 10.0.2.1" grep -q '10.0.2.1 >' out/tcpdump-com-nat.txt
+check nat-on-src "com NAT, na eth2 do r1 (rumo ao server), a origem é 10.0.2.1 (NAT)" grep -q '10.0.2.1 >' out/tcpdump-com-nat.txt
 
 x r1 ip link set eth2 down
 check link-down "com eth2 do r1 derrubada, o ping ao server falha" \

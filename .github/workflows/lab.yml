@@ -7,25 +7,29 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
   lab:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Instala o containerlab
-        run: bash -c "$(curl -sL https://get.containerlab.dev)"
+        run: bash -c "$(curl -sL https://get.containerlab.dev)" -- -v 0.83.0
       - name: Deploy
         run: sudo containerlab deploy -t topologia.yml
       - name: Teste de fumaça
         run: bash tests/smoke.sh
       - name: Gera a página de resultados
-        if: always()
+        if: ${{ !cancelled() }}
         run: bash tests/report.sh
       - uses: actions/upload-pages-artifact@v3
-        if: always()
+        if: ${{ !cancelled() }}
         with:
           path: site
       - name: Destroy
@@ -34,7 +38,10 @@ jobs:
 
   deploy:
     needs: lab
-    if: always()
+    if: ${{ !cancelled() }}
+    permissions:
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
     environment: github-pages
     steps:
