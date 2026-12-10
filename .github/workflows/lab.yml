@@ -5,6 +5,11 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
 jobs:
   lab:
     runs-on: ubuntu-latest
@@ -16,6 +21,21 @@ jobs:
         run: sudo containerlab deploy -t topologia.yml
       - name: Teste de fumaça
         run: bash tests/smoke.sh
+      - name: Gera a página de resultados
+        if: always()
+        run: bash tests/report.sh
+      - uses: actions/upload-pages-artifact@v3
+        if: always()
+        with:
+          path: site
       - name: Destroy
         if: always()
         run: sudo containerlab destroy -t topologia.yml --cleanup
+
+  deploy:
+    needs: lab
+    if: always()
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/deploy-pages@v4
