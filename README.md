@@ -24,7 +24,7 @@ Este laboratório utiliza o **Containerlab** como orquestrador de containers par
 - Testes de conectividade e desempenho com `ping` e `iperf3`.
 - Simulação de conexões TCP/UDP com `netcat`.
 - Consultas DNS com `dig` e `nslookup`.
-- Simulação de falhas de rede e comportamento do protocolo ARP.
+- Simulação de falhas de rede (link down e máscara errada) e análise do efeito nas rotas do roteador.
 
 ---
 

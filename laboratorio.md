@@ -426,13 +426,15 @@ docker exec clab-lab-containerlab-redes-r1 ip link set eth2 down
 docker exec clab-lab-containerlab-redes-client ping -c 4 -W 1 10.0.2.10
 ```
 
-**Resultado esperado:** falha — sem resposta (ou `Destination Host Unreachable`, enviado pelo próprio r1, que perdeu a rota para `10.0.2.0/24`). O gateway `10.0.1.1` continua respondendo, o que localiza o problema depois do r1.
+**Resultado esperado:** `100% packet loss` (timeout). O gateway `10.0.1.1` continua respondendo, o que localiza o problema depois do r1.
 
-**Observe o que o r1 informa ao client** (ICMP unreachable):
+**Veja por que o ping só expira:**
 
 ```bash
-docker exec clab-lab-containerlab-redes-client tcpdump -i eth1 -n icmp
+docker exec clab-lab-containerlab-redes-r1 ip route get 10.0.2.10
 ```
+
+Sem a `eth2`, o r1 perdeu a rota conectada `10.0.2.0/24`, mas ainda tem a rota padrão pela `eth0` (rede de gerência do Docker). Então `10.0.2.10` passa a ser encaminhado para o lado errado, onde ninguém responde, e o ping apenas expira (sem mensagem de erro do r1).
 
 **Restaure a interface:**
 
@@ -463,7 +465,7 @@ docker exec clab-lab-containerlab-redes-r1 ip addr add 10.0.2.1/30 dev eth2
 docker exec clab-lab-containerlab-redes-client ping -c 4 -W 1 10.0.2.10
 ```
 
-**Resultado esperado:** falha. O r1 não considera mais o server como vizinho direto, nem tem outra rota para ele, e não faz ARP para `10.0.2.10`.
+**Resultado esperado:** falha (timeout). O r1 não considera mais `10.0.2.10` vizinho direto, então o pacote cai na rota padrão e sai pela interface errada (`eth0`). Confirme com `ip route get 10.0.2.10` no r1.
 
 **Restaure a configuração original:**
 
