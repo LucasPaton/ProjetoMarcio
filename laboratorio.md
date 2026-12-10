@@ -15,10 +15,10 @@ sudo containerlab deploy -t topologia.yml --reconfigure
 Verifique se os containers estão rodando:
 
 ```bash
-docker ps --filter "label=containerlab=ProjetoMarcio"
+docker ps --filter "label=containerlab=lab-containerlab-redes"
 ```
 
-**Resultado esperado:** dois containers `clab-ProjetoMarcio-node-a` e `clab-ProjetoMarcio-node-b` com status `Up`.
+**Resultado esperado:** dois containers `clab-lab-containerlab-redes-node-a` e `clab-lab-containerlab-redes-node-b` com status `Up`.
 
 ---
 
@@ -27,13 +27,13 @@ docker ps --filter "label=containerlab=ProjetoMarcio"
 Acesse o node-a:
 
 ```bash
-docker exec -it clab-ProjetoMarcio-node-a bash
+docker exec -it clab-lab-containerlab-redes-node-a bash
 ```
 
 Acesse o node-b (em outro terminal):
 
 ```bash
-docker exec -it clab-ProjetoMarcio-node-b bash
+docker exec -it clab-lab-containerlab-redes-node-b bash
 ```
 
 ---
@@ -81,7 +81,7 @@ Anote os endereços MAC (formato `aa:bb:cc:dd:ee:ff`) — eles serão visíveis 
 Do **node-a** para o **node-b**:
 
 ```bash
-docker exec clab-ProjetoMarcio-node-a ping -c 4 10.0.0.2
+docker exec clab-lab-containerlab-redes-node-a ping -c 4 10.0.0.2
 ```
 
 **Resultado esperado:** `0% packet loss`
@@ -95,7 +95,7 @@ docker exec clab-ProjetoMarcio-node-a ping -c 4 10.0.0.2
 Inicie a captura no **node-b** (deixe rodando):
 
 ```bash
-docker exec clab-ProjetoMarcio-node-b tcpdump -i eth1 -n
+docker exec clab-lab-containerlab-redes-node-b tcpdump -i eth1 -n
 ```
 
 ---
@@ -105,7 +105,7 @@ docker exec clab-ProjetoMarcio-node-b tcpdump -i eth1 -n
 Em outro terminal, envie pings do **node-a**:
 
 ```bash
-docker exec clab-ProjetoMarcio-node-a ping -c 5 10.0.0.2
+docker exec clab-lab-containerlab-redes-node-a ping -c 5 10.0.0.2
 ```
 
 Observe no terminal do `tcpdump` os pacotes ICMP `echo request` e `echo reply` aparecendo em tempo real.
@@ -117,13 +117,13 @@ Observe no terminal do `tcpdump` os pacotes ICMP `echo request` e `echo reply` a
 Capture e salve em arquivo no **node-b**:
 
 ```bash
-docker exec clab-ProjetoMarcio-node-b tcpdump -i eth1 -n -w /tmp/captura.pcap
+docker exec clab-lab-containerlab-redes-node-b tcpdump -i eth1 -n -w /tmp/captura.pcap
 ```
 
 Em outro terminal, envie pings:
 
 ```bash
-docker exec clab-ProjetoMarcio-node-a ping -c 10 10.0.0.2
+docker exec clab-lab-containerlab-redes-node-a ping -c 10 10.0.0.2
 ```
 
 Pressione `Ctrl+C` no terminal do tcpdump para encerrar a captura.
@@ -135,13 +135,13 @@ Pressione `Ctrl+C` no terminal do tcpdump para encerrar a captura.
 Leia o arquivo `.pcap` gerado:
 
 ```bash
-docker exec clab-ProjetoMarcio-node-b tcpdump -r /tmp/captura.pcap -n -v
+docker exec clab-lab-containerlab-redes-node-b tcpdump -r /tmp/captura.pcap -n -v
 ```
 
 Para visualizar no **Wireshark**, copie o arquivo para o host:
 
 ```bash
-docker cp clab-ProjetoMarcio-node-b:/tmp/captura.pcap ./captura.pcap
+docker cp clab-lab-containerlab-redes-node-b:/tmp/captura.pcap ./captura.pcap
 ```
 
 Abra o arquivo `captura.pcap` no Wireshark.
@@ -155,13 +155,13 @@ Abra o arquivo `captura.pcap` no Wireshark.
 Capture com mais detalhes filtrando apenas ICMP:
 
 ```bash
-docker exec clab-ProjetoMarcio-node-b tcpdump -i eth1 -n -v icmp
+docker exec clab-lab-containerlab-redes-node-b tcpdump -i eth1 -n -v icmp
 ```
 
 Envie pings do node-a:
 
 ```bash
-docker exec clab-ProjetoMarcio-node-a ping -c 3 10.0.0.2
+docker exec clab-lab-containerlab-redes-node-a ping -c 3 10.0.0.2
 ```
 
 Observe na saída:
@@ -175,7 +175,7 @@ Observe na saída:
 Capture com flag `-e` para exibir informações da camada Ethernet:
 
 ```bash
-docker exec clab-ProjetoMarcio-node-b tcpdump -i eth1 -n -e icmp
+docker exec clab-lab-containerlab-redes-node-b tcpdump -i eth1 -n -e icmp
 ```
 
 Observe os campos:
@@ -189,7 +189,7 @@ Observe os campos:
 Capture com verbose máximo (`-vvv`):
 
 ```bash
-docker exec clab-ProjetoMarcio-node-b tcpdump -i eth1 -n -vvv icmp
+docker exec clab-lab-containerlab-redes-node-b tcpdump -i eth1 -n -vvv icmp
 ```
 
 Observe:
@@ -217,13 +217,13 @@ Na saída do tcpdump com `-vvv`, observe:
 **Passo 1:** Inicie o servidor iperf3 no node-b:
 
 ```bash
-docker exec clab-ProjetoMarcio-node-b iperf3 -s
+docker exec clab-lab-containerlab-redes-node-b iperf3 -s
 ```
 
 **Passo 2:** Em outro terminal, execute o cliente no node-a:
 
 ```bash
-docker exec clab-ProjetoMarcio-node-a iperf3 -c 10.0.0.2
+docker exec clab-lab-containerlab-redes-node-a iperf3 -c 10.0.0.2
 ```
 
 **Resultado esperado:** relatório com a largura de banda medida (Mbps/Gbps) entre os dois nós.
@@ -231,7 +231,7 @@ docker exec clab-ProjetoMarcio-node-a iperf3 -c 10.0.0.2
 Teste com UDP:
 
 ```bash
-docker exec clab-ProjetoMarcio-node-a iperf3 -c 10.0.0.2 -u -b 100M
+docker exec clab-lab-containerlab-redes-node-a iperf3 -c 10.0.0.2 -u -b 100M
 ```
 
 ---
@@ -243,13 +243,13 @@ docker exec clab-ProjetoMarcio-node-a iperf3 -c 10.0.0.2 -u -b 100M
 No node-b (servidor):
 
 ```bash
-docker exec clab-ProjetoMarcio-node-b nc -l -p 9000
+docker exec clab-lab-containerlab-redes-node-b nc -l -p 9000
 ```
 
 No node-a (cliente):
 
 ```bash
-docker exec clab-ProjetoMarcio-node-a nc 10.0.0.2 9000
+docker exec clab-lab-containerlab-redes-node-a nc 10.0.0.2 9000
 ```
 
 Digite uma mensagem e pressione Enter — ela aparecerá no terminal do node-b.
@@ -259,13 +259,13 @@ Digite uma mensagem e pressione Enter — ela aparecerá no terminal do node-b.
 No node-b:
 
 ```bash
-docker exec clab-ProjetoMarcio-node-b nc -u -l -p 9001
+docker exec clab-lab-containerlab-redes-node-b nc -u -l -p 9001
 ```
 
 No node-a:
 
 ```bash
-docker exec clab-ProjetoMarcio-node-a nc -u 10.0.0.2 9001
+docker exec clab-lab-containerlab-redes-node-a nc -u 10.0.0.2 9001
 ```
 
 ---
@@ -275,13 +275,13 @@ docker exec clab-ProjetoMarcio-node-a nc -u 10.0.0.2 9001
 Consulta DNS usando servidor público (8.8.8.8) a partir do node-a:
 
 ```bash
-docker exec clab-ProjetoMarcio-node-a dig @8.8.8.8 google.com
+docker exec clab-lab-containerlab-redes-node-a dig @8.8.8.8 google.com
 ```
 
 Usando `nslookup`:
 
 ```bash
-docker exec clab-ProjetoMarcio-node-a nslookup google.com 8.8.8.8
+docker exec clab-lab-containerlab-redes-node-a nslookup google.com 8.8.8.8
 ```
 
 Observe nos resultados:
@@ -298,13 +298,13 @@ Observe nos resultados:
 **Derrube a interface eth1 no node-b:**
 
 ```bash
-docker exec clab-ProjetoMarcio-node-b ip link set eth1 down
+docker exec clab-lab-containerlab-redes-node-b ip link set eth1 down
 ```
 
 **Tente pingar do node-a:**
 
 ```bash
-docker exec clab-ProjetoMarcio-node-a ping -c 4 10.0.0.2
+docker exec clab-lab-containerlab-redes-node-a ping -c 4 10.0.0.2
 ```
 
 **Resultado esperado:** `100% packet loss` — sem resposta.
@@ -312,7 +312,7 @@ docker exec clab-ProjetoMarcio-node-a ping -c 4 10.0.0.2
 **Observe os pacotes ARP** no node-a tentando resolver o MAC do node-b:
 
 ```bash
-docker exec clab-ProjetoMarcio-node-a tcpdump -i eth1 -n arp
+docker exec clab-lab-containerlab-redes-node-a tcpdump -i eth1 -n arp
 ```
 
 O node-a enviará ARP Requests sem receber ARP Reply.
@@ -320,13 +320,13 @@ O node-a enviará ARP Requests sem receber ARP Reply.
 **Restaure a interface:**
 
 ```bash
-docker exec clab-ProjetoMarcio-node-b ip link set eth1 up
+docker exec clab-lab-containerlab-redes-node-b ip link set eth1 up
 ```
 
 Verifique que a conectividade foi restaurada:
 
 ```bash
-docker exec clab-ProjetoMarcio-node-a ping -c 3 10.0.0.2
+docker exec clab-lab-containerlab-redes-node-a ping -c 3 10.0.0.2
 ```
 
 ---
@@ -336,14 +336,14 @@ docker exec clab-ProjetoMarcio-node-a ping -c 3 10.0.0.2
 **Altere a máscara no node-b para uma rede diferente:**
 
 ```bash
-docker exec clab-ProjetoMarcio-node-b ip addr del 10.0.0.2/24 dev eth1
-docker exec clab-ProjetoMarcio-node-b ip addr add 10.0.0.2/30 dev eth1
+docker exec clab-lab-containerlab-redes-node-b ip addr del 10.0.0.2/24 dev eth1
+docker exec clab-lab-containerlab-redes-node-b ip addr add 10.0.0.2/30 dev eth1
 ```
 
 **Tente pingar do node-a:**
 
 ```bash
-docker exec clab-ProjetoMarcio-node-a ping -c 4 10.0.0.2
+docker exec clab-lab-containerlab-redes-node-a ping -c 4 10.0.0.2
 ```
 
 **Observe o comportamento ARP** — o node-a pode ou não conseguir resolver o MAC dependendo se os hosts ainda estão na mesma rede lógica com a nova máscara.
@@ -351,14 +351,14 @@ docker exec clab-ProjetoMarcio-node-a ping -c 4 10.0.0.2
 **Restaure a configuração original:**
 
 ```bash
-docker exec clab-ProjetoMarcio-node-b ip addr del 10.0.0.2/30 dev eth1
-docker exec clab-ProjetoMarcio-node-b ip addr add 10.0.0.2/24 dev eth1
+docker exec clab-lab-containerlab-redes-node-b ip addr del 10.0.0.2/30 dev eth1
+docker exec clab-lab-containerlab-redes-node-b ip addr add 10.0.0.2/24 dev eth1
 ```
 
 **Confirme que a conectividade foi restaurada:**
 
 ```bash
-docker exec clab-ProjetoMarcio-node-a ping -c 3 10.0.0.2
+docker exec clab-lab-containerlab-redes-node-a ping -c 3 10.0.0.2
 ```
 
 **Resultado esperado:** `0% packet loss`

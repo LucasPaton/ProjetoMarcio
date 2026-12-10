@@ -86,8 +86,8 @@ containerlab version
 Clone o repositório e acesse o diretório:
 
 ```bash
-git clone https://github.com/LucasPaton/ProjetoMarcio.git
-cd ProjetoMarcio
+git clone https://github.com/LucasPaton/lab-containerlab-redes.git
+cd lab-containerlab-redes
 ```
 
 > 📁 Arquivos principais:
@@ -105,7 +105,7 @@ sudo containerlab deploy -t topologia.yml --reconfigure
 Verifique se os containers estão rodando:
 
 ```bash
-docker ps --filter "label=containerlab=ProjetoMarcio"
+docker ps --filter "label=containerlab=lab-containerlab-redes"
 ```
 
 ---
