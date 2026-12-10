@@ -2,9 +2,12 @@
 
 > Laboratório prático de **Análise de Tráfego e Protocolos de Rede** usando um ambiente virtualizado com **Containerlab** e **Docker**.
 
+[![Lab CI](https://github.com/LucasPaton/lab-containerlab-redes/actions/workflows/lab.yml/badge.svg)](https://github.com/LucasPaton/lab-containerlab-redes/actions/workflows/lab.yml)
 [![Containerlab](https://img.shields.io/badge/Containerlab-v0.50+-blue?logo=linux)](https://containerlab.dev)
 [![Docker](https://img.shields.io/badge/Docker-required-blue?logo=docker)](https://www.docker.com)
 [![Licença](https://img.shields.io/badge/licença-GPL--2.0-green)](./LICENSE)
+
+👉 **[Ver resultados ao vivo](https://lucaspaton.github.io/lab-containerlab-redes/)** — página gerada pelo CI a cada push, com a saída real dos testes.
 
 ---
 
@@ -14,7 +17,9 @@ Este laboratório utiliza o **Containerlab** como orquestrador de containers par
 
 **O que este laboratório demonstra:**
 
-- Deploy de uma rede virtual com **1 switch e 2 computadores** usando Containerlab.
+- Deploy de uma rede virtual **roteada** com **cliente, roteador e servidor web** usando Containerlab.
+- Roteamento entre duas redes (`ip_forward`, rotas estáticas, `traceroute`).
+- **NAT (MASQUERADE)** no roteador, comparando a origem dos pacotes com e sem NAT.
 - Captura e análise de pacotes com `tcpdump`.
 - Testes de conectividade e desempenho com `ping` e `iperf3`.
 - Simulação de conexões TCP/UDP com `netcat`.
@@ -26,26 +31,23 @@ Este laboratório utiliza o **Containerlab** como orquestrador de containers par
 ## Topologia
 
 ```
-┌──────────────────────────────────────────────────────┐
-│                     Máquina Host                     │
-│                                                      │
-│  ┌──────────┐  eth1     eth1  ┌──────────────────┐   │
-│  │  node-a  ├────────────────┤     sw-01        │   │
-│  │10.0.0.1  │                │   (switch)       │   │
-│  └──────────┘                │                  │   │
-│                              │         eth2     │   │
-│  ┌──────────┐  eth1          └────────┬─────────┘   │
-│  │  node-b  ├────────────────────────┘             │
-│  │10.0.0.2  │                                       │
-│  └──────────┘                                       │
-└──────────────────────────────────────────────────────┘
+┌─────────────────────────── Máquina Host ───────────────────────────┐
+│                                                                    │
+│  ┌──────────┐ eth1     eth1 ┌──────────┐ eth2     eth1 ┌──────────┐ │
+│  │  client  ├───────────────┤    r1    ├───────────────┤  server  │ │
+│  │ 10.0.1.10│  10.0.1.0/24  │ 10.0.1.1 │  10.0.2.0/24  │ 10.0.2.10│ │
+│  └──────────┘               │ 10.0.2.1 │               │  (nginx) │ │
+│                             └──────────┘               └──────────┘ │
+└────────────────────────────────────────────────────────────────────┘
 ```
 
-| Nó     | Endereço IP | Função                              |
-| ------ | ----------- | ----------------------------------- |
-| node-a | `10.0.0.1`  | Computador A — emissor / cliente    |
-| node-b | `10.0.0.2`  | Computador B — receptor / servidor  |
-| sw-01  | —           | Switch virtual (bridge Linux)       |
+| Nó     | Endereço IP                    | Imagem              | Função                                   |
+| ------ | ------------------------------ | ------------------- | ---------------------------------------- |
+| client | `10.0.1.10/24` (gw `10.0.1.1`) | `nicolaka/netshoot` | Cliente — origem dos testes              |
+| r1     | `10.0.1.1/24` e `10.0.2.1/24`  | `nicolaka/netshoot` | Roteador Linux (`ip_forward`) e ponto de NAT |
+| server | `10.0.2.10/24` (rota `10.0.1.0/24` via `10.0.2.1`) | `nginx:alpine` | Servidor web (HTTP na porta 80) |
+
+> O `server` é um nginx enxuto (busybox): não tem `tcpdump` nem `iperf3`. As capturas são feitas no **r1**.
 
 ---
 
@@ -105,7 +107,7 @@ sudo containerlab deploy -t topologia.yml --reconfigure
 Verifique se os containers estão rodando:
 
 ```bash
-docker ps --filter "label=containerlab=lab-containerlab-redes"
+docker ps --filter "name=clab-lab-containerlab-redes"
 ```
 
 ---
@@ -117,8 +119,26 @@ docker ps --filter "label=containerlab=lab-containerlab-redes"
 | 1 | [Configuração Inicial](./laboratorio.md#1-configuração-inicial) | Subir topologia, verificar IPs e MACs, testar ping |
 | 2 | [Captura de Pacotes](./laboratorio.md#2-captura-de-pacotes) | tcpdump em tempo real e salvando em .pcap |
 | 3 | [Análise de Protocolos](./laboratorio.md#3-análise-de-tráfego-e-protocolos) | Camadas 2, 3 e 4 — ICMP, MAC, TTL |
-| 4 | [Testes Avançados](./laboratorio.md#4-testes-avançados) | iperf3, netcat, dig/nslookup |
-| 5 | [Simulação de Falhas](./laboratorio.md#5-simulação-de-falhas) | Link down, máscara errada, ARP |
+| 4 | [Roteamento entre redes](./laboratorio.md#4-roteamento-entre-redes) | ip_forward, ip route, traceroute |
+| 5 | [NAT](./laboratorio.md#5-nat) | MASQUERADE no r1, tcpdump com e sem NAT |
+| 6 | [Testes Avançados](./laboratorio.md#6-testes-avançados) | iperf3, netcat, curl, dig/nslookup |
+| 7 | [Simulação de Falhas](./laboratorio.md#7-simulação-de-falhas) | Link down no r1, máscara errada |
+
+---
+
+## ✅ Testes automatizados
+
+O workflow [`lab.yml`](.github/workflows/lab.yml) sobe a topologia no GitHub Actions, roda `tests/smoke.sh` e publica o resultado em [GitHub Pages](https://lucaspaton.github.io/lab-containerlab-redes/). Para rodar localmente (após o deploy): `bash tests/smoke.sh`.
+
+| Teste | O que verifica |
+|-------|----------------|
+| `ping-gw` | client alcança o gateway r1 (10.0.1.1) |
+| `ping-server` | client alcança o server pela rota (10.0.2.10) |
+| `http` | HTTP no server responde (nginx) |
+| `nat-off-src` | sem NAT, o server vê a origem 10.0.1.10 |
+| `nat-on-src` | com NAT, o server vê a origem 10.0.2.1 |
+| `link-down` | com eth2 do r1 derrubada, o ping ao server falha |
+| `link-up` | com eth2 restaurada, o ping ao server volta |
 
 ---
 
