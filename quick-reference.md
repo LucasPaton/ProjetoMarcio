@@ -1,4 +1,4 @@
-# ⚡ Quick Reference — Comandos Principais
+# Referência rápida: comandos principais
 
 ## Deploy / Destruir
 
@@ -12,7 +12,7 @@ sudo containerlab destroy -t topologia.yml
 # Ver containers rodando
 docker ps --filter "name=clab-lab-containerlab-redes"
 
-# Rodar os testes automatizados (7 checks)
+# Rodar os testes automatizados (11 checks)
 bash tests/smoke.sh
 ```
 
