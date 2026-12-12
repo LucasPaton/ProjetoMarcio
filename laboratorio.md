@@ -1,4 +1,4 @@
-# 📋 Laboratório — Guia Completo
+# Laboratório: guia completo
 
 > Todos os comandos abaixo devem ser executados após o deploy da topologia com `sudo containerlab deploy -t topologia.yml --reconfigure`.
 >
@@ -484,7 +484,7 @@ docker exec clab-lab-containerlab-redes-client ping -c 3 10.0.2.10
 
 ---
 
-## 🧹 Destruir o laboratório
+## Destruir o laboratório
 
 ```bash
 sudo containerlab destroy -t topologia.yml
